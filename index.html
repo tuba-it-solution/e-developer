@@ -603,7 +603,7 @@
     <input type="date" id="tempo">
     <button class="btn" onclick="simpan()" style="width:100%;margin-top:16px">Simpan Status Lisensi</button>
     <button class="btn abu" onclick="muat()" style="width:100%;margin-top:8px">Muat Ulang</button>
-    <p id="pesanSimpan"></p>
+    <p id="pesanSimpan"></p><div id="toast" style="position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(80px);background:#1E2A4A;color:#fff;padding:14px 22px;border-radius:999px;font-weight:700;box-shadow:0 12px 30px rgba(30,42,74,.25);transition:.3s;opacity:0;z-index:99;max-width:90vw;text-align:center"></div>
   </div>
   <div class="kartu" style="margin-top:16px">
     <div class="kartu-head"><div><h3>Daftar Client / Unit Kerja</h3><p>Dari data pegawai di server, beserta jumlah pegawainya</p></div></div>
@@ -630,7 +630,7 @@ async function masuk(){
     TOKEN=((Array.isArray(d)?d[0]:d)||{}).token||'';
     $('loginWrap').classList.add('sembunyi');$('panel').classList.remove('sembunyi');
     muat();
-  }catch(e){$('pesanLogin').textContent=e.message;}
+  }catch(e){$('pesanLogin').textContent=e.message;toast('Gagal masuk: '+e.message,false);}
 }
 function infoTarget(){
   const t=$('target').value;
@@ -653,14 +653,19 @@ async function muat(){
   }catch(e){$('statusNow').textContent=e.message;}
 }
 $('target').addEventListener('change',infoTarget);
+function toast(teks,ok=true){const t=$('toast');t.textContent=teks;t.style.background=ok?'#1E7A4F':'#C0392B';t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(80px)';},3500);}
 async function simpan(){
   const st=$('status').value,t=$('target').value;
   if(st==='kunci' && !confirm('Yakin mengunci aplikasi untuk '+t+'? Popup tidak bisa ditutup sampai status dibuka lagi.')) return;
   if(st==='kunci' && !confirm('Konfirmasi sekali lagi: kunci '+t+' sekarang?')) return;
   try{
+    $('pesanSimpan').textContent='Menyimpan…';
     await api('lisensi_simpan',{status:st,pesan:$('pesan').value,jatuh_tempo:$('tempo').value,target:t});
-    $('pesanSimpan').textContent='Tersimpan untuk '+t+'. Aplikasi pegawai mengikuti status ini saat berikutnya dibuka.';
+    const cek=await api('lisensi_pengaturan');
+    if((cek.status||'')!==st) throw new Error('Server belum menyimpan status '+st.toUpperCase()+', status terbaca '+(cek.status||'-').toUpperCase());
+    $('pesanSimpan').textContent='Berhasil disimpan untuk '+t+': '+st.toUpperCase()+'. Aplikasi pegawai mengikuti status ini saat berikutnya dibuka.';
+    toast('Berhasil: '+t+' sekarang '+st.toUpperCase());
     muat();
-  }catch(e){$('pesanSimpan').textContent=e.message;}
+  }catch(e){$('pesanSimpan').textContent='Gagal menyimpan: '+e.message;toast('Gagal menyimpan: '+e.message,false);}
 }
 </script></body></html>
