@@ -655,10 +655,9 @@ async function muat(){
 $('target').addEventListener('change',infoTarget);
 function toast(teks,ok=true){const t=$('toast');t.textContent=teks;t.style.background=ok?'#1E7A4F':'#C0392B';t.style.opacity='1';t.style.transform='translateX(-50%) translateY(0)';setTimeout(()=>{t.style.opacity='0';t.style.transform='translateX(-50%) translateY(80px)';},3500);}
 async function simpan(){
-  toast('Menyimpan…');
+  toast('Menyimpan…');$('pesanSimpan').textContent='Menyimpan, tunggu…';
   const st=$('status').value,t=$('target').value;
   if(st==='kunci' && !confirm('Yakin mengunci aplikasi untuk '+t+'? Popup tidak bisa ditutup sampai status dibuka lagi.')) return;
-  if(st==='kunci' && !confirm('Konfirmasi sekali lagi: kunci '+t+' sekarang?')) return;
   try{
     $('pesanSimpan').textContent='Menyimpan…';
     await api('lisensi_simpan',{status:st,pesan:$('pesan').value,jatuh_tempo:$('tempo').value,target:t});
