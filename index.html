@@ -627,7 +627,7 @@ async function masuk(){
   PASS=$('pass').value;
   try{
     const d=await api('login_admin',{otp:$('otp').value.trim()});
-    TOKEN=(d&&d.token)||'';
+    TOKEN=((Array.isArray(d)?d[0]:d)||{}).token||'';
     $('loginWrap').classList.add('sembunyi');$('panel').classList.remove('sembunyi');
     muat();
   }catch(e){$('pesanLogin').textContent=e.message;}
